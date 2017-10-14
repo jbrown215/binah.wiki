@@ -18,4 +18,6 @@ Blob
   yVal {v:Int | v >= blobYVal}
 ```
 
-Using the refined database library, we can guarantee that any data we select will satisfy these invariants, and it will only allow us to update our database with values that satisfy these invariants.
+Using the refined database library, we can guarantee that any data we select will satisfy these invariants, and it will only allow us to update our database with values that satisfy these invariants. To accomplish this, Binah will generate two files from your refined-models file:
+  1. A Yesod-Compliant models file
+  2. A list of Liquid Haskell assumptions to use during verification.

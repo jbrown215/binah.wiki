@@ -66,3 +66,16 @@ Yesod uses certain query combinators to create filters for select queries and up
 ## The World
 
 Sometimes, we would like to create invariants that refer to the refinements on other tables in the database. For this, we give you access to the world, a Liquid Haskell representation of the refinements on the database.
+
+## Augmented Example: Policies
+More than just expressing invariants on the values of the database, Binah can be used to propagate policies about the data throughout your code. This means that if your code typechecks, the policies are always adhered to whenever accessing the data. This implies that your code has no security leaks!
+
+```
+Blob {\u -> isAdministrator u}
+  xVal {v:Int | v >= 0} {\u -> isPresident u}
+  yVal {v:Int | v >= blobYVal}
+```
+
+In this example, we are saying the baseline policy for accessing the Blob table is that one must be an administrator. This means that, since the `yVal` is lacking an additional policy, it is by default guarded by the table's policy. We then added a stricter policy to the `xVal`-- to access it, one must be a president AND pass the policy for the table.
+
+These policies get propagated in the Handler monad transformer, which Binah augments in the refinement logic to also be parameterized by a policy. Thus, a `Handler<p>` is a Handler parameterized with some policy `p`, which is a function from `User -> Bool`. Binah ensures that the policy `p` is propagated everywhere the sensitive value is used, guaranteeing that it is always protected by that policy.
